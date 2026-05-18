@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useAppSelector } from '../../app/hooks'
 import { wsRequest } from '../../shared/http/prestashopWebserviceClient'
 import { extractItemsFromList, getFirstLanguageText } from '../../shared/http/prestashopResources'
+import { addStockMovement } from '../../shared/stock/stockMovements'
 
 type ProductItem = {
   id: number
@@ -314,6 +315,15 @@ export default function StockPage() {
         }
       }
 
+      addStockMovement({
+        productId: selectedProduct.id,
+        productAttributeId: idProductAttribute,
+        qty: addQty,
+        type: 'entree',
+        date: new Date().toISOString(),
+        source: 'manual',
+      })
+
       setLogs([
         `Produit: ${selectedProduct.reference || selectedProduct.name}`,
         `Stock ajoute: +${addQty}`,
@@ -333,20 +343,20 @@ export default function StockPage() {
   }, [wsConfig])
 
   return (
-    <div className="space-y-6 bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.06),_transparent_38%),linear-gradient(180deg,_#ffffff_0%,_#f8fafc_100%)] p-1 sm:p-0">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white/80 px-5 py-5 shadow-sm backdrop-blur">
+    <div className="space-y-6 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_40%),linear-gradient(180deg,_#0b1120_0%,_#0f172a_100%)] p-1 text-slate-100 sm:p-0">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-3xl border border-slate-800/80 bg-slate-900/70 px-5 py-5 shadow-sm backdrop-blur">
         <div className="space-y-1">
-          <div className="inline-flex items-center rounded-full bg-slate-900 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
+          <div className="inline-flex items-center rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-900">
             Backoffice
           </div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Ajouter du stock</h2>
-          <p className="max-w-2xl text-sm text-slate-500">
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-100">Ajouter du stock</h2>
+          <p className="max-w-2xl text-sm text-slate-400">
             Rechercher un produit, consulter son stock actuel et ajouter rapidement une quantité.
           </p>
         </div>
         <button
           type="button"
-          className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition-all hover:-translate-y-0.5 hover:bg-slate-800 disabled:opacity-60"
+          className="rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-400/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-300 disabled:opacity-60"
           onClick={loadProducts}
           disabled={loading}
         >
@@ -355,78 +365,78 @@ export default function StockPage() {
       </div>
 
       {error ? (
-        <div className="rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700 shadow-sm">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 shadow-sm">
           {error}
         </div>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div className="rounded-3xl border border-slate-800/80 bg-slate-900 p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <div className="text-sm font-semibold text-slate-800">Catalogue produits</div>
-              <div className="text-xs text-slate-500">Filtre par référence, nom ou identifiant</div>
+              <div className="text-sm font-semibold text-slate-100">Catalogue produits</div>
+              <div className="text-xs text-slate-400">Filtre par référence, nom ou identifiant</div>
             </div>
-            <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+            <div className="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300">
               {filteredProducts.length} résultat(s)
             </div>
           </div>
 
           <div className="relative">
-          <label className="text-sm font-semibold text-slate-800">Recherche produit</label>
+          <label className="text-sm font-semibold text-slate-200">Recherche produit</label>
           <input
             type="text"
-            className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-slate-400 focus:bg-white"
+            className="mt-2 w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none transition focus:border-emerald-400"
             placeholder="Reference, nom ou id"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           </div>
 
-          <div className="mt-4 max-h-[32rem] overflow-auto rounded-2xl border border-slate-200/80 bg-slate-50/60">
+          <div className="mt-4 max-h-[32rem] overflow-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
             {filteredProducts.map((product) => (
               <button
                 key={product.id}
                 type="button"
-                className={`flex w-full items-center justify-between gap-4 border-b border-slate-100 px-4 py-4 text-left text-sm last:border-b-0 transition-colors hover:bg-slate-100/80 ${selectedProductId === product.id ? 'bg-slate-100' : 'bg-transparent'}`}
+                className={`flex w-full items-center justify-between gap-4 border-b border-slate-800 px-4 py-4 text-left text-sm last:border-b-0 transition-colors hover:bg-slate-900/80 ${selectedProductId === product.id ? 'bg-slate-900' : 'bg-transparent'}`}
                 onClick={() => handleSelectProduct(product)}
               >
                 <div className="min-w-0">
-                  <div className="truncate font-semibold text-slate-900">{product.name}</div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="rounded-full bg-white px-2 py-0.5 ring-1 ring-slate-200">Ref: {product.reference || '—'}</span>
-                    <span className="rounded-full bg-white px-2 py-0.5 ring-1 ring-slate-200">ID: {product.id}</span>
+                  <div className="truncate font-semibold text-slate-100">{product.name}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <span className="rounded-full bg-slate-900 px-2 py-0.5 ring-1 ring-slate-800">Ref: {product.reference || '—'}</span>
+                    <span className="rounded-full bg-slate-900 px-2 py-0.5 ring-1 ring-slate-800">ID: {product.id}</span>
                   </div>
                 </div>
-                <div className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${product.active ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100' : 'bg-rose-50 text-rose-600 ring-1 ring-rose-100'}`}>
+                <div className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${product.active ? 'bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-400/30' : 'bg-rose-500/10 text-rose-200 ring-1 ring-rose-500/30'}`}>
                   {product.active ? 'Actif' : 'Inactif'}
                 </div>
               </button>
             ))}
             {filteredProducts.length === 0 ? (
-              <div className="px-4 py-8 text-center text-sm text-slate-500">Aucun produit trouvé.</div>
+              <div className="px-4 py-8 text-center text-sm text-slate-400">Aucun produit trouvé.</div>
             ) : null}
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <div className="text-sm font-semibold text-slate-800">Action stock</div>
-          <div className="mt-1 text-xs text-slate-500">Ajuste le stock du produit sélectionné.</div>
+        <div className="rounded-3xl border border-slate-800/80 bg-slate-900 p-5 shadow-sm">
+          <div className="text-sm font-semibold text-slate-100">Action stock</div>
+          <div className="mt-1 text-xs text-slate-400">Ajuste le stock du produit sélectionné.</div>
 
           {selectedProduct ? (
             <div className="mt-4 space-y-4">
-              <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/80">
-                <div className="text-sm font-semibold text-slate-900">{selectedProduct.name}</div>
-                <div className="mt-1 text-xs text-slate-500">
+              <div className="rounded-2xl bg-slate-950 p-4 ring-1 ring-slate-800/80">
+                <div className="text-sm font-semibold text-slate-100">{selectedProduct.name}</div>
+                <div className="mt-1 text-xs text-slate-400">
                   Référence: {selectedProduct.reference || '—'} · ID: {selectedProduct.id}
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="text-sm font-semibold text-slate-800">Stock cible</label>
+                  <label className="text-sm font-semibold text-slate-200">Stock cible</label>
                   <select
-                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-slate-400 focus:bg-white"
+                    className="mt-2 w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none transition focus:border-emerald-400"
                     value={selectedStockKey}
                     onChange={(e) => setSelectedStockKey(e.target.value)}
                   >
@@ -443,12 +453,12 @@ export default function StockPage() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-semibold text-slate-800">Quantité à ajouter</label>
+                  <label className="text-sm font-semibold text-slate-200">Quantité à ajouter</label>
                   <input
                     type="number"
                     min="1"
                     step="1"
-                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-slate-400 focus:bg-white"
+                    className="mt-2 w-full rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-100 outline-none transition focus:border-emerald-400"
                     value={addQty}
                     onChange={(e) => setAddQty(Number(e.target.value))}
                   />
@@ -457,27 +467,27 @@ export default function StockPage() {
 
               <button
                 type="button"
-                className="inline-flex items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-500 disabled:opacity-60"
+                className="inline-flex items-center justify-center rounded-2xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-400/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-300 disabled:opacity-60"
                 onClick={handleAddStock}
                 disabled={saving}
               >
                 {saving ? 'Mise à jour...' : 'Ajouter au stock'}
               </button>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
-                <div className="mb-2 text-sm font-semibold text-slate-800">Stock actuel</div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-slate-200">
+                <div className="mb-2 text-sm font-semibold text-slate-100">Stock actuel</div>
                 {stockRows.length > 0 ? (
                   <ul className="space-y-2">
                     {stockRows.map((row) => {
                       const combo = combinations.find((item) => item.id === row.idProductAttribute)
                       return (
-                        <li key={row.id} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">
-                          <span className="text-slate-600">
+                        <li key={row.id} className="flex items-center justify-between rounded-xl bg-slate-900 px-3 py-2 ring-1 ring-slate-800">
+                          <span className="text-slate-300">
                             {row.idProductAttribute === 0
                               ? 'Principal'
                               : buildVariantLabel(combo, row.idProductAttribute)}
                           </span>
-                          <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
+                          <span className="rounded-full bg-emerald-400 px-3 py-1 text-xs font-semibold text-slate-900">
                             {row.quantity}
                           </span>
                         </li>
@@ -485,12 +495,12 @@ export default function StockPage() {
                     })}
                   </ul>
                 ) : (
-                  <div className="text-slate-500">Aucun stock trouvé.</div>
+                  <div className="text-slate-400">Aucun stock trouvé.</div>
                 )}
               </div>
             </div>
           ) : (
-            <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
+            <div className="mt-4 rounded-2xl border border-dashed border-slate-800 bg-slate-950 px-4 py-10 text-center text-sm text-slate-400">
               Sélectionne un produit pour gérer son stock.
             </div>
           )}
@@ -498,14 +508,14 @@ export default function StockPage() {
       </div>
 
       {done ? (
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 shadow-sm">
+        <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm font-medium text-emerald-200 shadow-sm">
           Stock mis a jour.
         </div>
       ) : null}
 
       {logs.length > 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700 shadow-sm">
-          <div className="mb-2 text-sm font-semibold text-slate-800">Logs</div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-slate-200 shadow-sm">
+          <div className="mb-2 text-sm font-semibold text-slate-100">Logs</div>
           <pre className="whitespace-pre-wrap leading-6">{logs.join('\n')}</pre>
         </div>
       ) : null}

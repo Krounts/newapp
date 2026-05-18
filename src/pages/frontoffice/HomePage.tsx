@@ -318,16 +318,16 @@ export default function HomePage() {
   }, [products, searchName, selectedCategory, minPrice, maxPrice])
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fff1d6,_#f6f7fb_45%,_#e7eefc_100%)] text-slate-900 font-['Space_Grotesk',ui-sans-serif,system-ui]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(16,185,129,0.2),_transparent_60%),linear-gradient(180deg,_#0b1120_0%,_#0f172a_100%)] text-slate-100">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
         <div className="flex items-center gap-3">
           <Link to="/products" className="flex items-center gap-3 hover:opacity-75 transition-opacity">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-amber-200 shadow-lg">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400 text-lg font-bold text-slate-900 shadow-lg shadow-emerald-400/30">
               FO
             </div>
             <div>
               <div className="text-lg font-bold tracking-tight">Front Office</div>
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
                 Boutique
               </div>
             </div>
@@ -335,19 +335,19 @@ export default function HomePage() {
         </div>
         <div className="flex items-center gap-3 text-sm font-semibold">
           <Link
-            className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white"
+            className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900"
             to="/cart"
           >
             Panier ({cartCount})
           </Link>
           <Link
-            className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white"
+            className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900"
             to="/my-orders"
           >
             Mes commandes
           </Link>
           <Link
-            className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white"
+            className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900"
             to="/login"
           >
             Backoffice
@@ -356,89 +356,46 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-6 pb-16">
-        <section className="grid gap-8 rounded-[32px] border border-white/70 bg-white/70 p-8 shadow-xl backdrop-blur sm:grid-cols-[1.2fr_0.8fr]">
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
-              Collection locale
-            </div>
-            <h1 className="text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
-              Decouvrez nos produits essentiels.
-            </h1>
-            <p className="text-sm text-slate-600 sm:text-base">
-              Une selection claire, rapide et simple. Nous mettons en avant les produits
-              disponibles et les informations utiles pour commander.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <button className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/20">
-                Voir la collection
-              </button>
-              <div className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700">
-                {normalizeBaseUrl(baseUrl)}
-              </div>
-            </div>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl bg-slate-900 p-6 text-white">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(251,191,36,0.25),_transparent_60%)]"></div>
-            <div className="relative space-y-4">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-200">Focus</div>
-              <div className="text-2xl font-semibold">Produits recents</div>
-              <p className="text-sm text-slate-300">
-                {loading ? 'Chargement en cours...' : `${products.length} articles charges`}
-              </p>
-              <div className="grid gap-2 text-xs text-slate-300">
-                <div className="flex items-center justify-between">
-                  <span>Livraison locale</span>
-                  <span>24h</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>Support</span>
-                  <span>7/7</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-12 space-y-6">
+        <section className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900">Produits</h2>
-              <p className="text-sm text-slate-500">Affichage direct depuis PrestaShop.</p>
+              <h2 className="text-2xl font-bold text-slate-100">Produits</h2>
+              <p className="text-sm text-slate-400">Affichage direct depuis PrestaShop.</p>
             </div>
-            <div className="rounded-full bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+            <div className="rounded-full border border-slate-800 bg-slate-900/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-300">
               {filteredProducts.length} résultat{filteredProducts.length !== 1 ? 's' : ''}
             </div>
           </div>
 
           {error ? (
-            <div className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
               {error}
             </div>
           ) : null}
 
           {/* Formulaire de recherche multicritère */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg">
-            <h3 className="mb-4 text-lg font-semibold text-slate-900">Rechercher</h3>
+          <div className="rounded-2xl border border-slate-800/70 bg-slate-900/70 p-6 shadow-lg shadow-slate-950/30">
+            <h3 className="mb-4 text-lg font-semibold text-slate-100">Rechercher</h3>
             <div className="grid gap-4 sm:grid-cols-4">
               {/* Recherche par nom */}
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600">Nom</label>
+                <label className="block text-xs font-semibold uppercase text-slate-400">Nom</label>
                 <input
                   type="text"
                   placeholder="Rechercher..."
                   value={searchName}
                   onChange={(e) => setSearchName(e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  className="mt-2 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
                 />
               </div>
 
               {/* Filtre par catégorie */}
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600">Catégorie</label>
+                <label className="block text-xs font-semibold uppercase text-slate-400">Catégorie</label>
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value === '' ? '' : Number(e.target.value))}
-                  className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  className="mt-2 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
                 >
                   <option value="">Toutes</option>
                   {categories.map((cat) => (
@@ -451,26 +408,26 @@ export default function HomePage() {
 
               {/* Filtre prix min */}
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600">Prix min</label>
+                <label className="block text-xs font-semibold uppercase text-slate-400">Prix min</label>
                 <input
                   type="number"
                   placeholder="0"
                   value={minPrice}
                   onChange={(e) => setMinPrice(e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  className="mt-2 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
                   min="0"
                 />
               </div>
 
               {/* Filtre prix max */}
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600">Prix max</label>
+                <label className="block text-xs font-semibold uppercase text-slate-400">Prix max</label>
                 <input
                   type="number"
                   placeholder="9999"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                  className="mt-2 w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
                   min="0"
                 />
               </div>
@@ -485,7 +442,7 @@ export default function HomePage() {
                   setMinPrice('')
                   setMaxPrice('')
                 }}
-                className="mt-4 text-sm font-semibold text-blue-600 hover:text-blue-700 underline"
+                className="mt-4 text-sm font-semibold text-emerald-300 hover:text-emerald-200 underline"
               >
                 Réinitialiser les filtres
               </button>
@@ -496,10 +453,10 @@ export default function HomePage() {
             {filteredProducts.map((product) => (
               <article
                 key={product.id}
-                className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-lg shadow-slate-900/5 transition-transform duration-300 hover:-translate-y-1"
+                className="group flex h-full flex-col justify-between rounded-3xl border border-slate-800/80 bg-slate-900/80 p-6 shadow-lg shadow-slate-950/40 transition-transform duration-300 hover:-translate-y-1"
               >
                 <div className="space-y-4">
-                  <div className="overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-50">
+                  <div className="overflow-hidden rounded-2xl border border-slate-800/70 bg-slate-950">
                     <div className="aspect-[4/3] w-full">
                       {product.images.length > 0 ? (
                         <img
@@ -517,7 +474,7 @@ export default function HomePage() {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                        <div className="flex h-full w-full items-center justify-center text-xs text-slate-500">
                           Aucune image
                         </div>
                       )}
@@ -532,17 +489,17 @@ export default function HomePage() {
                           {badge.label}
                         </span>
                       ) : (
-                        <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-700">Nouveau</span>
+                        <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-emerald-200">Nouveau</span>
                       )
                     })()}
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-900">{product.name}</h3>
-                  <p className="text-sm text-slate-600">
+                  <h3 className="text-xl font-semibold text-slate-100">{product.name}</h3>
+                  <p className="text-sm text-slate-400">
                     {product.descriptionShort || 'Aucune description.'}
                   </p>
                 </div>
                 <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
-                  <div className="text-2xl font-bold text-slate-900">{formatPrice(product.price)}</div>
+                  <div className="text-2xl font-bold text-slate-100">{formatPrice(product.price)}</div>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -557,13 +514,13 @@ export default function HomePage() {
                           }),
                         )
                       }
-                      className="rounded-full border border-slate-900 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-900 transition-colors group-hover:bg-slate-900 group-hover:text-white"
+                      className="rounded-full border border-emerald-400 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200 transition-colors group-hover:bg-emerald-400 group-hover:text-slate-900"
                     >
                       Ajouter
                     </button>
                     <Link
                       to={`/product/${product.id}`}
-                      className="rounded-full border border-slate-300 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-700 transition-colors group-hover:bg-white"
+                      className="rounded-full border border-slate-700 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200 transition-colors group-hover:bg-slate-900"
                     >
                       Fiche produit
                     </Link>
@@ -573,7 +530,7 @@ export default function HomePage() {
             ))}
 
             {filteredProducts.length === 0 && !loading && !error ? (
-              <div className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-sm text-slate-500 sm:col-span-2 lg:col-span-3">
+              <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-6 text-sm text-slate-300 sm:col-span-2 lg:col-span-3">
                 {products.length === 0
                   ? 'Aucun produit trouvé.'
                   : 'Aucun produit ne correspond à votre recherche. Essayez de modifier vos filtres.'}

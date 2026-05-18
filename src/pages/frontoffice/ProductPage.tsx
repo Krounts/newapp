@@ -227,9 +227,14 @@ export default function ProductPage() {
     })
   }, [baseUrl, product, wsConfig?.wsKey])
 
+  const hasVariants = combinations.length > 0
+
   const totalStock = useMemo(() => {
-    return stock.reduce((sum, item) => sum + item.quantity, 0)
-  }, [stock])
+    return stock.reduce((sum, item) => {
+      if (hasVariants && item.idProductAttribute === 0) return sum
+      return sum + item.quantity
+    }, 0)
+  }, [hasVariants, stock])
 
   useEffect(() => {
     async function loadProduct() {
@@ -237,6 +242,8 @@ export default function ProductPage() {
         setError('Produit introuvable.')
         return
       }
+
+      setSelectedCombinationId(null)
 
       const wsKey = wsConfig?.wsKey?.trim() ?? ''
       if (!wsKey) {
@@ -297,7 +304,11 @@ export default function ProductPage() {
         )
 
         if (comboRes.ok) {
-          setCombinations(parseCombinations(comboRes.xml))
+          const combos = parseCombinations(comboRes.xml)
+          setCombinations(combos)
+          if (combos.length > 0) {
+            setSelectedCombinationId((prev) => prev ?? combos[0].id)
+          }
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erreur inconnue')
@@ -310,34 +321,34 @@ export default function ProductPage() {
   }, [baseUrl, productId, wsConfig?.wsKey])
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fef3c7,_#f8fafc_45%,_#e2e8f0_100%)] text-slate-900 font-['Space_Grotesk',ui-sans-serif,system-ui]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(16,185,129,0.2),_transparent_60%),linear-gradient(180deg,_#0b1120_0%,_#0f172a_100%)] text-slate-100">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-amber-200 shadow-lg">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400 text-lg font-bold text-slate-900 shadow-lg shadow-emerald-400/30">
             FO
           </div>
           <div>
             <div className="text-lg font-bold tracking-tight">Fiche produit</div>
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
               Boutique
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3 text-sm font-semibold">
           <Link
-            className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white"
+            className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900"
             to="/products"
           >
             Retour
           </Link>
           <Link
-            className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white"
+            className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900"
             to="/cart"
           >
             Panier ({cartCount})
           </Link>
           <Link
-            className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white"
+            className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900"
             to="/login"
           >
             Backoffice
@@ -347,15 +358,15 @@ export default function ProductPage() {
 
       <main className="mx-auto w-full max-w-6xl px-6 pb-16">
         {error ? (
-          <div className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
             {error}
           </div>
         ) : null}
 
-        <section className="grid gap-10 rounded-[32px] border border-white/70 bg-white/80 p-8 shadow-xl backdrop-blur lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="grid gap-10 rounded-[32px] border border-slate-800/70 bg-slate-900/70 p-8 shadow-xl shadow-slate-950/40 backdrop-blur lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-5">
-            <div className="rounded-3xl border border-slate-200/70 bg-slate-50 p-4">
-              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white">
+            <div className="rounded-3xl border border-slate-800/70 bg-slate-950 p-4">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-900">
                 {imageUrls.length > 0 ? (
                   <img
                     src={imageUrls[Math.min(activeImage, imageUrls.length - 1)]}
@@ -363,7 +374,7 @@ export default function ProductPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm text-slate-400">
+                  <div className="flex h-full w-full items-center justify-center text-sm text-slate-500">
                     Aucune image disponible
                   </div>
                 )}
@@ -375,7 +386,7 @@ export default function ProductPage() {
                       key={url}
                       type="button"
                       className={`overflow-hidden rounded-xl border ${
-                        index === activeImage ? 'border-slate-900' : 'border-slate-200'
+                        index === activeImage ? 'border-emerald-400' : 'border-slate-800'
                       }`}
                       onClick={() => setActiveImage(index)}
                     >
@@ -386,11 +397,11 @@ export default function ProductPage() {
               ) : null}
             </div>
 
-            <div className="grid gap-3 rounded-3xl border border-slate-200/70 bg-white p-6 text-sm text-slate-600">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Description</div>
+            <div className="grid gap-3 rounded-3xl border border-slate-800/70 bg-slate-900 p-6 text-sm text-slate-300">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Description</div>
               {product?.descriptionShort ? (
                 <div
-                  className="text-sm text-slate-700"
+                  className="text-sm text-slate-200"
                   dangerouslySetInnerHTML={{ __html: product.descriptionShort }}
                 />
               ) : (
@@ -398,7 +409,7 @@ export default function ProductPage() {
               )}
               {product?.description ? (
                 <div
-                  className="text-sm text-slate-600"
+                  className="text-sm text-slate-400"
                   dangerouslySetInnerHTML={{ __html: product.description }}
                 />
               ) : null}
@@ -407,9 +418,9 @@ export default function ProductPage() {
 
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">Produit</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">Produit</div>
               <div className="flex items-start gap-3">
-                <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">
+                <h1 className="text-3xl font-bold text-slate-100 sm:text-4xl">
                   {product?.name ?? 'Chargement...'}
                 </h1>
                 {(() => {
@@ -421,15 +432,15 @@ export default function ProductPage() {
                   ) : null
                 })()}
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-slate-400">
                 <span>Ref {product?.reference || product?.id}</span>
-                <span className="h-1 w-1 rounded-full bg-slate-300"></span>
+                <span className="h-1 w-1 rounded-full bg-slate-600"></span>
                 <span>{loading ? 'Chargement...' : `${totalStock} en stock`}</span>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200/70 bg-white p-6 shadow-lg shadow-slate-900/5">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Prix</div>
+            <div className="rounded-3xl border border-slate-800/70 bg-slate-900 p-6 shadow-lg shadow-slate-950/40">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Prix</div>
               <div className="mt-2">
                 {product ? (() => {
                   const selected = combinations.find((c) => c.id === selectedCombinationId)
@@ -437,27 +448,27 @@ export default function ProductPage() {
                   const displayTtc = displayHt * (1 + (product.taxRate ?? 0) / 100)
                   return (
                     <>
-                      <div className="text-4xl font-bold text-slate-900">{formatPrice(displayHt)} <span className="text-sm font-normal text-slate-500">HT</span></div>
-                      <div className="mt-1 text-sm text-slate-500">TTC: {formatPrice(displayTtc)}</div>
+                      <div className="text-4xl font-bold text-slate-100">{formatPrice(displayHt)} <span className="text-sm font-normal text-slate-400">HT</span></div>
+                      <div className="mt-1 text-sm text-slate-400">TTC: {formatPrice(displayTtc)}</div>
                     </>
                   )
                 })() : (
-                  <div className="text-4xl font-bold text-slate-900">0</div>
+                  <div className="text-4xl font-bold text-slate-100">0</div>
                 )}
               </div>
-              <p className="mt-3 text-sm text-slate-500">
+              <p className="mt-3 text-sm text-slate-400">
                 Prix de base hors variantes (HT). Les variantes affichent l'impact en HT et TTC.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <input
                   type="number"
                   min={1}
-                  className="w-24 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                  className="w-24 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
                   value={qty}
                   onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
                 />
                 <button
-                  className="flex-1 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/20"
+                  className="flex-1 rounded-2xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-400/20"
                   onClick={() => {
                     if (!product) return
                     const selected = combinations.find((c) => c.id === selectedCombinationId)
@@ -480,12 +491,12 @@ export default function ProductPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200/70 bg-white p-6">
+            <div className="rounded-3xl border border-slate-800/70 bg-slate-900 p-6">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
                   Variantes
                 </div>
-                <div className="text-xs text-slate-400">{combinations.length} choix</div>
+                <div className="text-xs text-slate-500">{combinations.length} choix</div>
               </div>
               <div className="mt-4 grid gap-3">
                 {combinations.map((combo) => (
@@ -494,37 +505,39 @@ export default function ProductPage() {
                     type="button"
                     onClick={() => setSelectedCombinationId(combo.id)}
                     className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-sm ${
-                      combo.id === selectedCombinationId ? 'border-slate-900 bg-slate-50' : 'border-slate-200'
+                      combo.id === selectedCombinationId ? 'border-emerald-400 bg-emerald-400/10' : 'border-slate-800'
                     }`}
                   >
                     <div>
-                      <div className="font-semibold text-slate-900">{combo.reference}</div>
+                      <div className="font-semibold text-slate-100">{combo.reference}</div>
                       <div className="text-xs text-slate-500">ID {combo.id}</div>
                     </div>
-                    <div className="text-sm font-semibold text-slate-700">
+                    <div className="text-sm font-semibold text-slate-200">
                       {combo.priceImpact >= 0 ? '+' : ''}{formatPrice(combo.priceImpact)} HT
-                      <div className="text-xs text-slate-400">{combo.priceImpact ? `+${formatPrice((combo.priceImpact) * (1 + (product?.taxRate ?? 0) / 100))} TTC` : '0.00 TTC'}</div>
+                      <div className="text-xs text-slate-500">{combo.priceImpact ? `+${formatPrice((combo.priceImpact) * (1 + (product?.taxRate ?? 0) / 100))} TTC` : '0.00 TTC'}</div>
                     </div>
                   </button>
                 ))}
                 {combinations.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-4 text-sm text-slate-500">
+                  <div className="rounded-2xl border border-dashed border-slate-800 px-4 py-4 text-sm text-slate-500">
                     Aucune variante.
                   </div>
                 ) : null}
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200/70 bg-white p-6">
-              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Stock detail</div>
-              <div className="mt-3 grid gap-2 text-sm text-slate-600">
-                {stock.map((item, index) => {
+            <div className="rounded-3xl border border-slate-800/70 bg-slate-900 p-6">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Stock detail</div>
+              <div className="mt-3 grid gap-2 text-sm text-slate-400">
+                {stock
+                  .filter((item) => !(hasVariants && item.idProductAttribute === 0))
+                  .map((item, index) => {
                   const combo = combinations.find((c) => c.id === item.idProductAttribute)
                   const label = combo?.reference || (item.idProductAttribute ? `Variante ${item.idProductAttribute}` : 'Stock standard')
                   return (
                     <div key={`${item.idProductAttribute}-${index}`} className="flex items-center justify-between">
                       <span>{label}</span>
-                      <span className="font-semibold text-slate-700">{item.quantity}</span>
+                      <span className="font-semibold text-slate-200">{item.quantity}</span>
                     </div>
                   )
                 })}

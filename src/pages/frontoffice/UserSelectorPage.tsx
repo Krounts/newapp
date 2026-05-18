@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAppSelector } from '../../app/hooks'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { setWsConfig } from '../../features/auth/authSlice'
 import { wsRequest } from '../../shared/http/prestashopWebserviceClient'
 import { parseXml } from '../../shared/xml/xml'
 import { DEFAULT_WS_KEY } from '../../config/webservice'
@@ -24,20 +25,22 @@ function nodeText(value: any): string {
 
 export default function UserSelectorPage() {
   const navigate = useNavigate()
+  const dispatch = useAppDispatch()
   const reduxWsConfig = useAppSelector((s) => s.auth.wsConfig)
   const [shopUrl, setShopUrl] = useState(reduxWsConfig?.shopBaseUrl ?? '')
+  const [wsKey, setWsKey] = useState(reduxWsConfig?.wsKey ?? DEFAULT_WS_KEY)
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(!reduxWsConfig)
 
-  async function loadCustomers(url: string) {
+  async function loadCustomers(url: string, key: string) {
     setLoading(true)
     setError(null)
     setCustomers([])
 
     try {
-      const config = { shopBaseUrl: url, wsKey: DEFAULT_WS_KEY }
+      const config = { shopBaseUrl: url, wsKey: key.trim() }
       const response = await wsRequest(config, {
         method: 'GET',
         path: 'customers',
@@ -54,7 +57,7 @@ export default function UserSelectorPage() {
         return
       }
 
-      const parsed = parseXml(response.xml)
+      const parsed = parseXml<any>(response.xml)
 
       const customerList: Customer[] = []
 
@@ -101,6 +104,7 @@ export default function UserSelectorPage() {
       if (customerList.length === 0) {
         setError('Aucun utilisateur trouvé avec ces identifiants. Vérifiez l\'URL et la clé webservice.')
       } else {
+        dispatch(setWsConfig(config))
         setCustomers(customerList.sort((a, b) => a.lastname.localeCompare(b.lastname)))
         setShowForm(false)
       }
@@ -113,7 +117,7 @@ export default function UserSelectorPage() {
 
   useEffect(() => {
     if (reduxWsConfig && !showForm && customers.length === 0) {
-      loadCustomers(reduxWsConfig.shopBaseUrl)
+      loadCustomers(reduxWsConfig.shopBaseUrl, reduxWsConfig.wsKey)
     }
   }, [reduxWsConfig, showForm])
 
@@ -122,26 +126,36 @@ export default function UserSelectorPage() {
   }
 
   function handleAnonymous() {
-    // Utilisateur anonyme : on le redirige directement aux produits
-    // (sans authentification, mais il peut quand même voir et acheter)
+    const config = {
+      shopBaseUrl: shopUrl.trim() || reduxWsConfig?.shopBaseUrl || '',
+      wsKey: wsKey.trim() || reduxWsConfig?.wsKey || DEFAULT_WS_KEY,
+    }
+
+    if (!config.shopBaseUrl || !config.wsKey) {
+      setError('Renseignez l URL boutique et la cle webservice avant de continuer en anonyme.')
+      return
+    }
+
+    dispatch(setWsConfig(config))
+
     navigate('/products')
   }
 
   function handleSubmitConfig(e: React.FormEvent) {
     e.preventDefault()
-    if (!shopUrl.trim()) return
-    loadCustomers(shopUrl.trim())
+    if (!shopUrl.trim() || !wsKey.trim()) return
+    loadCustomers(shopUrl.trim(), wsKey.trim())
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fff1d6,_#f6f7fb_45%,_#e7eefc_100%)] text-slate-900 font-['Space_Grotesk',ui-sans-serif,system-ui]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.18),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(56,189,248,0.2),_transparent_60%),linear-gradient(180deg,_#0b1120_0%,_#0f172a_100%)] text-slate-100">
       <div className="container mx-auto px-4 py-12">
         <div className="mb-10 text-center">
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-amber-200 font-bold text-2xl">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400 text-slate-900 font-bold text-2xl shadow-lg shadow-emerald-400/30">
             FO
           </div>
           <h1 className="mt-6 text-4xl font-bold tracking-tight">Bienvenue</h1>
-          <p className="mt-3 text-lg text-slate-600">
+          <p className="mt-3 text-lg text-slate-300">
             {showForm ? 'Configurez votre accès boutique' : 'Choisir un utilisateur'}
           </p>
         </div>
@@ -149,15 +163,15 @@ export default function UserSelectorPage() {
         {showForm ? (
           <div className="mx-auto max-w-lg">
             <form
-              className="grid gap-5 rounded-2xl border border-white/70 bg-white/80 p-6 shadow-2xl"
+              className="grid gap-5 rounded-2xl border border-emerald-500/20 bg-slate-900/70 p-6 shadow-2xl shadow-slate-950/40 backdrop-blur-sm"
               onSubmit={handleSubmitConfig}
             >
               <div>
                 <label className="grid gap-2">
-                  <span className="text-sm font-semibold text-slate-700">URL boutique</span>
+                  <span className="text-sm font-semibold text-slate-200">URL boutique</span>
                   <input
                     type="url"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20"
                     value={shopUrl}
                     onChange={(e) => setShopUrl(e.target.value)}
                     placeholder="http://localhost/eval"
@@ -169,16 +183,33 @@ export default function UserSelectorPage() {
                 </label>
               </div>
 
+              <div>
+                <label className="grid gap-2">
+                  <span className="text-sm font-semibold text-slate-200">Cle webservice</span>
+                  <input
+                    type="text"
+                    className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20"
+                    value={wsKey}
+                    onChange={(e) => setWsKey(e.target.value)}
+                    placeholder="Votre cle webservice PrestaShop"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    disabled={loading}
+                  />
+                </label>
+              </div>
+
               {error ? (
-                <div className="rounded-lg border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
                   {error}
                 </div>
               ) : null}
 
               <button
                 type="submit"
-                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60"
-                disabled={!shopUrl.trim() || loading}
+                className="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-emerald-300 disabled:opacity-60"
+                disabled={!shopUrl.trim() || !wsKey.trim() || loading}
               >
                 {loading ? 'Chargement...' : 'Charger la liste des utilisateurs'}
               </button>
@@ -186,7 +217,7 @@ export default function UserSelectorPage() {
               <button
                 type="button"
                 onClick={handleAnonymous}
-                className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-100"
+                className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-400/20"
               >
                 Ou continuer en tant que client anonyme
               </button>
@@ -194,28 +225,28 @@ export default function UserSelectorPage() {
           </div>
         ) : loading ? (
           <div className="flex justify-center items-center py-20">
-            <div className="text-lg text-slate-600">Chargement des utilisateurs...</div>
+            <div className="text-lg text-slate-300">Chargement des utilisateurs...</div>
           </div>
         ) : error ? (
-          <div className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
+          <div className="mx-auto max-w-lg rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-rose-200">
             <p className="font-semibold">Erreur</p>
             <p className="mt-2 text-sm">{error}</p>
-            <div className="mt-4 max-h-64 overflow-auto bg-red-100 rounded p-2 text-xs font-mono text-red-900 border border-red-300">
+            <div className="mt-4 max-h-64 overflow-auto rounded border border-rose-500/30 bg-rose-500/10 p-2 text-xs font-mono text-rose-100">
               <p>Vérifiez la console du navigateur (F12) pour plus de détails.</p>
             </div>
             <button
               onClick={() => setShowForm(true)}
-              className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+              className="mt-4 rounded-lg bg-rose-500 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-rose-400"
             >
               Réessayer
             </button>
           </div>
         ) : customers.length === 0 ? (
-          <div className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white/80 p-6 text-center text-slate-600">
+          <div className="mx-auto max-w-lg rounded-2xl border border-emerald-500/20 bg-slate-900/70 p-6 text-center text-slate-300 shadow-lg shadow-slate-950/30">
             <p>Aucun utilisateur trouvé</p>
             <button
               onClick={() => setShowForm(true)}
-              className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+              className="mt-4 rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-emerald-300"
             >
               Changer de configuration
             </button>
@@ -226,17 +257,17 @@ export default function UserSelectorPage() {
               <button
                 key={customer.id}
                 onClick={() => handleSelectCustomer(customer.email)}
-                className="group rounded-xl border border-slate-200 bg-white/80 px-6 py-4 text-left shadow-sm hover:border-amber-300 hover:bg-amber-50 hover:shadow-md transition-all"
+                className="group rounded-2xl border border-emerald-500/20 bg-slate-900/70 px-6 py-4 text-left shadow-sm shadow-slate-950/30 transition-all hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-semibold text-slate-100">
                       {customer.firstname} {customer.lastname}
                     </p>
-                    <p className="mt-1 text-sm text-slate-600">{customer.email}</p>
+                    <p className="mt-1 text-sm text-slate-400">{customer.email}</p>
                   </div>
                   <svg
-                    className="h-5 w-5 text-slate-400 group-hover:text-amber-600 transition-colors"
+                    className="h-5 w-5 text-slate-500 group-hover:text-emerald-300 transition-colors"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -254,14 +285,14 @@ export default function UserSelectorPage() {
 
             <button
               onClick={() => setShowForm(true)}
-              className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-white"
+              className="mt-4 rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-900"
             >
               ← Changer de configuration
             </button>
 
             <button
               onClick={handleAnonymous}
-              className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-100"
+              className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-400/20"
             >
               Continuer en tant que client anonyme
             </button>
@@ -270,11 +301,11 @@ export default function UserSelectorPage() {
 
         {!showForm && customers.length > 0 && (
           <div className="mt-12 text-center">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-400">
               Pas d'utilisateur sélectionné?{' '}
               <button
                 onClick={() => navigate('/front-login')}
-                className="font-semibold text-amber-600 hover:text-amber-700 underline"
+                className="font-semibold text-emerald-300 hover:text-emerald-200 underline"
               >
                 Entrez vos identifiants directement
               </button>

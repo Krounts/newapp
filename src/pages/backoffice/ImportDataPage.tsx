@@ -159,60 +159,60 @@ export default function ImportDataPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-slate-100">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Importer les donnees</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-2xl font-bold text-slate-100">Importer les donnees</h2>
+        <p className="text-sm text-slate-400">
           Import flexible: ajoute les fichiers disponibles.
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="text-sm font-semibold text-slate-800">Template commandes CSV</div>
-        <p className="mt-1 text-xs text-slate-500">Le fichier commandes doit suivre exactement ces 7 champs.</p>
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <div className="text-sm font-semibold text-slate-100">Template commandes CSV</div>
+        <p className="mt-1 text-xs text-slate-400">Le fichier commandes doit suivre exactement ces 7 champs.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {ORDER_CSV_HEADERS.map((header) => (
-            <span key={header} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+            <span key={header} className="rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-200">
               {header}
             </span>
           ))}
         </div>
-        <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+        <div className="mt-3 rounded-lg bg-slate-950 px-3 py-2 text-xs text-slate-300">
           Exemple: {ORDER_CSV_EXAMPLE}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="text-sm font-semibold text-slate-800">CSV import-data-mai-26</div>
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <div className="text-sm font-semibold text-slate-100">CSV import-data-mai-26</div>
         <div className="mt-3 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-slate-500">Selection multiple possible</div>
+            <div className="text-xs text-slate-400">Selection multiple possible</div>
             <input
               type="file"
               accept=".csv"
               multiple
-              className="text-sm"
+              className="text-sm text-slate-200"
               onChange={(e) => handleCsvUpload(e.target.files)}
               disabled={busy}
             />
           </div>
 
           {csvFiles.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-xs text-slate-500">
+            <div className="rounded-lg border border-dashed border-slate-800 px-3 py-4 text-xs text-slate-400">
               Aucun fichier ajoute.
             </div>
           ) : null}
 
           {csvFiles.map((item) => (
-            <div key={item.id} className="rounded-lg border border-slate-200 p-3">
+            <div key={item.id} className="rounded-lg border border-slate-800 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-sm font-semibold text-slate-800">{item.file.name}</div>
-                  <div className="text-xs text-slate-500">Taille: {item.file.size} octets</div>
+                  <div className="text-sm font-semibold text-slate-100">{item.file.name}</div>
+                  <div className="text-xs text-slate-400">Taille: {item.file.size} octets</div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
-                    className="rounded-md border border-slate-200 px-2 py-1 text-xs"
+                    className="rounded-md border border-slate-800 bg-slate-950 px-2 py-1 text-xs text-slate-100"
                     value={item.role}
                     onChange={(e) => updateCsvRole(item.id, e.target.value as CsvRole)}
                     disabled={busy}
@@ -225,7 +225,7 @@ export default function ImportDataPage() {
                   </select>
                   <button
                     type="button"
-                    className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600"
+                    className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-300"
                     onClick={() => removeCsv(item.id)}
                     disabled={busy}
                   >
@@ -234,33 +234,33 @@ export default function ImportDataPage() {
                 </div>
               </div>
               {item.summary ? (
-                <div className="mt-2 text-xs text-emerald-700">{item.summary}</div>
+                <div className="mt-2 text-xs text-emerald-300">{item.summary}</div>
               ) : null}
             </div>
           ))}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="text-sm font-semibold text-slate-800">Images ZIP</div>
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <div className="text-sm font-semibold text-slate-100">Images ZIP</div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs text-slate-500">Attendu: images.zip (pas utilise pour l instant)</div>
+          <div className="text-xs text-slate-400">Attendu: images.zip (pas utilise pour l instant)</div>
           <input
             type="file"
             accept=".zip"
-            className="text-sm"
+            className="text-sm text-slate-200"
             onChange={(e) => setImagesZip(e.target.files?.[0] ?? null)}
             disabled={busy}
           />
         </div>
         {imagesZip ? (
-          <div className="mt-2 text-xs text-slate-600">Selection: {imagesZip.name}</div>
+          <div className="mt-2 text-xs text-slate-300">Selection: {imagesZip.name}</div>
         ) : null}
       </div>
 
       <button
         type="button"
-        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60"
+        className="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-emerald-300 disabled:opacity-60"
         onClick={handleImport}
         disabled={!canSubmit}
       >
@@ -268,20 +268,20 @@ export default function ImportDataPage() {
       </button>
 
       {done ? (
-        <div className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
           Import termine. Verifie dans PrestaShop.
         </div>
       ) : null}
 
       {logs.length > 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
-          <div className="mb-2 text-sm font-semibold">Logs</div>
+        <div className="rounded-lg border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-slate-200">
+          <div className="mb-2 text-sm font-semibold text-slate-100">Logs</div>
           <pre className="whitespace-pre-wrap">{logs.join('\n')}</pre>
         </div>
       ) : null}
 
       {error ? (
-        <div className="rounded-lg border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
           {error}
         </div>
       ) : null}

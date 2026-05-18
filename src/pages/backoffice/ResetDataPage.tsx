@@ -27,6 +27,8 @@ export default function ResetDataPage() {
   const [logs, setLogs] = useState<string[]>([])
   const [selected, setSelected] = useState<ModuleId[]>(['products'])
   const [force, setForce] = useState(true)
+  const allModules = useMemo(() => MODULE_OPTIONS.map((option) => option.id), [])
+  const resetDashboardKey = 'newapp.dashboard.resetCsv'
 
   const canSubmit = useMemo(() => selected.length > 0 && !busy, [selected, busy])
 
@@ -36,20 +38,25 @@ export default function ResetDataPage() {
     )
   }
 
-  async function handleReset() {
-    if (selected.length === 0) return
+  async function handleReset(forcedSelection?: ModuleId[], resetDashboard = false) {
+    const chosen = forcedSelection ?? selected
+    if (chosen.length === 0) return
     if (!wsConfig) {
       setError('Configuration manquante. Reconnecte-toi au backoffice.')
       return
     }
     const confirmed = window.confirm(
-      `Confirmer la reinitialisation pour: ${selected.join(', ')} ? Cette action est irreversible.${force ? ' (Mode FORCE activé)' : ''}`,
+      `Confirmer la reinitialisation pour: ${chosen.join(', ')} ? Cette action est irreversible.${force ? ' (Mode FORCE activé)' : ''}`,
     )
     if (!confirmed) return
     setBusy(true)
     setDone(false)
     setError(null)
     setLogs([])
+
+    if (resetDashboard) {
+      localStorage.setItem(resetDashboardKey, new Date().toISOString())
+    }
 
     try {
       const targetMap: Record<ModuleId, Parameters<typeof deleteAllForResource>[1] | null> = {
@@ -83,8 +90,8 @@ export default function ResetDataPage() {
       ]
 
       // Ensure dependent resources are also removed when deleting products
-      const expandedSelected = new Set(selected)
-      if (selected.includes('products')) {
+      const expandedSelected = new Set(chosen)
+      if (chosen.includes('products')) {
         expandedSelected.add('combinations')
         expandedSelected.add('stock_availables')
         expandedSelected.add('product_option_values')
@@ -97,8 +104,10 @@ export default function ResetDataPage() {
         .sort((a, b) => priority.indexOf(a) - priority.indexOf(b))
 
       for (const target of targets) {
+        setLogs((prev) => [...prev, `${target}: suppression en cours...`])
         const result = await deleteAllForResource(wsConfig, target, { limit: 5000, force })
-        setLogs((prev) => [...prev, `${target}: ${result.deleted} supprimes`])
+        const failInfo = result.failed ? `, ${result.failed} echecs` : ''
+        setLogs((prev) => [...prev, `${target}: ${result.deleted} supprimes${failInfo}`])
       }
 
       setDone(true)
@@ -110,25 +119,25 @@ export default function ResetDataPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-slate-100">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Reinitialiser les donnees</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="text-2xl font-bold text-slate-100">Reinitialiser les donnees</h2>
+        <p className="text-sm text-slate-400">
           Choisissez les modules a reinitialiser. Cette action sera reliee a l API PrestaShop.
         </p>
       </div>
 
-      <div className="rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">
+      <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
         Warning: this action will delete and rebuild data once connected.
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="text-sm font-semibold text-slate-800">Modules</div>
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <div className="text-sm font-semibold text-slate-100">Modules</div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {MODULE_OPTIONS.map((option) => (
             <label
               key={option.id}
-              className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+              className="flex items-center gap-3 rounded-lg border border-slate-800 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
             >
               <input
                 type="checkbox"
@@ -150,7 +159,7 @@ export default function ResetDataPage() {
             onChange={(e) => setForce(e.target.checked)}
             disabled={busy}
           />
-          <label htmlFor="force" className="text-sm text-slate-700">
+          <label htmlFor="force" className="text-sm text-slate-300">
             Forcer la suppression (ignore les erreurs et tente des fallbacks destructifs)
           </label>
         </div>
@@ -158,28 +167,37 @@ export default function ResetDataPage() {
 
       <button
         type="button"
-        className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-500 disabled:opacity-60"
-        onClick={handleReset}
+        className="rounded-lg bg-rose-500 px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-rose-400 disabled:opacity-60"
+        onClick={() => handleReset()}
         disabled={!canSubmit}
       >
         {busy ? 'Reinitialisation...' : 'Reinitialiser maintenant'}
       </button>
 
+      <button
+        type="button"
+        className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm font-semibold text-rose-200 transition-colors hover:bg-rose-500/20 disabled:opacity-60"
+        onClick={() => handleReset(allModules, true)}
+        disabled={busy}
+      >
+        Tout supprimer
+      </button>
+
       {done ? (
-        <div className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
           Reinitialisation terminee.
         </div>
       ) : null}
 
       {logs.length > 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
-          <div className="mb-2 text-sm font-semibold">Logs</div>
+        <div className="rounded-lg border border-slate-800 bg-slate-950 px-4 py-3 text-xs text-slate-200">
+          <div className="mb-2 text-sm font-semibold text-slate-100">Logs</div>
           <pre className="whitespace-pre-wrap">{logs.join('\n')}</pre>
         </div>
       ) : null}
 
       {error ? (
-        <div className="rounded-lg border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
           {error}
         </div>
       ) : null}

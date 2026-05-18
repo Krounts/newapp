@@ -58,20 +58,20 @@ export default function FrontLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fff1d6,_#f6f7fb_45%,_#e7eefc_100%)] text-slate-900 font-['Space_Grotesk',ui-sans-serif,system-ui] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(16,185,129,0.2),_transparent_60%),linear-gradient(180deg,_#0b1120_0%,_#0f172a_100%)] text-slate-100 flex items-center justify-center px-4">
       <div className="w-full max-w-lg">
         <div className="mb-8">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-amber-200 font-bold">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-400 text-slate-900 font-bold shadow-lg shadow-emerald-400/30">
             FO
           </div>
           <h1 className="mt-5 text-3xl font-bold tracking-tight">Frontoffice Login</h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-400">
             Connexion locale (mot de passe accepte sans verification).
           </p>
         </div>
 
         <form
-          className="grid gap-5 rounded-2xl border border-white/70 bg-white/80 p-6 shadow-2xl"
+          className="grid gap-5 rounded-2xl border border-slate-800/70 bg-slate-900/70 p-6 shadow-2xl shadow-slate-950/40"
           onSubmit={(e) => {
             e.preventDefault()
             if (!canSubmit || busy) return
@@ -79,9 +79,9 @@ export default function FrontLoginPage() {
           }}
         >
           <label className="grid gap-2">
-            <span className="text-sm font-semibold text-slate-700">URL boutique</span>
+            <span className="text-sm font-semibold text-slate-200">URL boutique</span>
             <input
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
               value={shopUrl}
               onChange={(e) => setShopUrl(e.target.value)}
               placeholder="http://localhost/eval"
@@ -94,10 +94,10 @@ export default function FrontLoginPage() {
           </label>
 
           <label className="grid gap-2">
-            <span className="text-sm font-semibold text-slate-700">Email</span>
+            <span className="text-sm font-semibold text-slate-200">Email</span>
             <input
               type="email"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="client@exemple.com"
@@ -110,10 +110,10 @@ export default function FrontLoginPage() {
           </label>
 
           <label className="grid gap-2">
-            <span className="text-sm font-semibold text-slate-700">Mot de passe</span>
+            <span className="text-sm font-semibold text-slate-200">Mot de passe</span>
             <input
               type="password"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Mot de passe"
@@ -126,20 +126,20 @@ export default function FrontLoginPage() {
           </label>
 
           {notice ? (
-            <div className="rounded-lg border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+            <div className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
               {notice}
             </div>
           ) : null}
 
           {error ? (
-            <div className="rounded-lg border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
               {error}
             </div>
           ) : null}
 
           <button
             type="submit"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60"
+            className="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-emerald-300 disabled:opacity-60"
             disabled={!canSubmit || busy}
           >
             {busy ? 'Connexion...' : 'Se connecter'}

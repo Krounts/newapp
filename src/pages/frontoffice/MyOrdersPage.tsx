@@ -130,33 +130,33 @@ export default function MyOrdersPage() {
   }, [wsConfig])
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fff1d6,_#f6f7fb_45%,_#e7eefc_100%)] text-slate-900 font-['Space_Grotesk',ui-sans-serif,system-ui]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(16,185,129,0.2),_transparent_60%),linear-gradient(180deg,_#0b1120_0%,_#0f172a_100%)] text-slate-100">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-amber-200 shadow-lg">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400 text-lg font-bold text-slate-900 shadow-lg shadow-emerald-400/30">
             FO
           </div>
           <div>
             <div className="text-lg font-bold tracking-tight">Mes commandes</div>
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Boutique</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Boutique</div>
           </div>
         </div>
         <div className="flex items-center gap-3 text-sm font-semibold">
-          <Link className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white" to="/products">
+          <Link className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900" to="/products">
             Accueil
           </Link>
-          <Link className="rounded-full border border-slate-300 px-4 py-2 text-slate-700 transition-colors hover:bg-white" to="/cart">
+          <Link className="rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition-colors hover:bg-slate-900" to="/cart">
             Panier
           </Link>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-6 pb-16">
-        <section className="rounded-[32px] border border-white/70 bg-white/80 p-8 shadow-xl backdrop-blur">
+        <section className="rounded-[32px] border border-slate-800/70 bg-slate-900/70 p-8 shadow-xl shadow-slate-950/40 backdrop-blur">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900">Suivi des commandes</h1>
-              <p className="text-sm text-slate-600">
+              <h1 className="text-3xl font-bold text-slate-100">Suivi des commandes</h1>
+              <p className="text-sm text-slate-400">
                 {connectedUserName
                   ? `Commandes de ${connectedUserName}`
                   : 'Affichage des commandes de l utilisateur connecte.'}
@@ -165,7 +165,7 @@ export default function MyOrdersPage() {
             <button
               type="button"
               onClick={loadMyOrders}
-              className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/20"
+              className="rounded-xl bg-emerald-400 px-5 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-400/20"
               disabled={loading}
             >
               {loading ? 'Actualisation...' : 'Actualiser'}
@@ -173,21 +173,21 @@ export default function MyOrdersPage() {
           </div>
 
           {error ? (
-            <div className="mt-4 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
               {error}
             </div>
           ) : null}
 
           <div className="mt-6 grid gap-4">
             {orders.map((order) => (
-              <div key={order.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+              <div key={order.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <div className="text-sm font-semibold text-slate-900">Commande #{order.id}</div>
+                    <div className="text-sm font-semibold text-slate-100">Commande #{order.id}</div>
                     <div className="text-xs text-slate-500">Ref {order.reference || '-'} · {order.dateAdd || '-'}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-semibold text-slate-900">{formatPrice(order.totalPaid)}</div>
+                    <div className="text-sm font-semibold text-slate-100">{formatPrice(order.totalPaid)}</div>
                     <div className="text-xs text-slate-500">
                       {stateById.get(order.currentStateId)?.name || 'Etat inconnu'}
                     </div>
@@ -197,7 +197,7 @@ export default function MyOrdersPage() {
             ))}
 
             {orders.length === 0 && !loading && !error ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-6 text-sm text-slate-500">
+              <div className="rounded-2xl border border-dashed border-slate-800 px-4 py-6 text-sm text-slate-500">
                 Aucune commande a afficher.
               </div>
             ) : null}
